@@ -233,7 +233,7 @@ const sum = ks => ks.reduce((t, k) => t + COINS[k].v, 0);
 function weighted(w) { const bag = []; for (const k in w) for (let i = 0; i < w[k]; i++) bag.push(k); return pick(bag); }
 
 function makeL1(prevKind) {
-  const kind = pick(['value', 'name', 'find', 'more', 'who', 'who'].filter(k => k !== prevKind));
+  const kind = pick(['value', 'name', 'find', 'more', 'who'].filter(k => k !== prevKind));
   const k = pick(KINDS);
   if (kind === 'value') return {kind, ans: k, stage: `<div class="prompt">How much is this coin worth?</div><div class="big">${coinSVG(k)}</div>`,
     choices: shuffle([...KINDS]).map(c => ({val: c, html: money(COINS[c].v)})), cls: ''};
