@@ -82,10 +82,11 @@ section{flex:1;display:flex;flex-direction:column}
 .hintbtn{margin:14px auto 0;width:min(100%,220px)}
 .hintbtn.nudge{animation:pulse 1s 2}
 @keyframes pulse{50%{transform:scale(1.07);background:var(--gold)}}
-.hint{width:100%;border-top:2px dashed var(--muted);padding-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px}
-.hint .step{--k:2.2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:18px}
+.hint{width:100%;border-top:2px dashed var(--muted);padding-top:8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 8px}
+.hint .step{--k:3.1px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:18px}
 .hint .step i{font-style:normal;color:var(--muted);font-size:14px}
 .hint .q{color:var(--red)}
+.stage.sorted .pile{display:none}.stage.sorted .hint{border-top:0;padding-top:0}
 .fly{position:fixed;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2a8,var(--gold) 60%,#b88400);border:2px solid #7a5600;z-index:9;pointer-events:none;transition:transform .6s cubic-bezier(.3,.7,.4,1),opacity .6s}
 /* done */
 .done{align-items:center;justify-content:center;text-align:center;gap:10px;padding-bottom:30px}
@@ -109,7 +110,7 @@ section{flex:1;display:flex;flex-direction:column}
 .stage{min-height:340px;padding:20px}.prompt{font-size:34px}.tag{font-size:64px}
 .answers{gap:18px}.ans{min-height:120px;font-size:52px}.ans.word{font-size:42px}.answers.coins .ans{min-height:140px}
 .answers.pay .ans{min-height:120px}.answers .wide{font-size:28px;min-height:70px}
-.hint .step{font-size:24px;--k:3.4px}.hintbtn{width:300px}
+.hint .step{font-size:24px;--k:4.8px}.hintbtn{width:300px}
 .chart b{font-size:40px}.chart .cc{--k:5.4px}
 }
 @media (min-width:900px) and (orientation:landscape){
@@ -129,6 +130,7 @@ section{flex:1;display:flex;flex-direction:column}
 .hud{grid-area:hud;height:30px}.pip{width:18px;height:18px}.stage{grid-area:stage;min-height:0;margin-top:2px;padding:8px}.prompt{font-size:19px}.tag{font-size:32px}
 .answers{grid-area:ans;align-self:center;gap:8px;margin-top:0}.ans{min-height:58px;font-size:28px}.ans.word{font-size:22px}.answers.coins .ans,.answers.pay .ans{min-height:66px}
 .hintbtn{grid-area:hb;margin-top:8px;min-height:44px}
+.hint .step{--k:2.4px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -331,6 +333,7 @@ function nextQ() {
   $('#hintBtn').classList.remove('nudge');
   if (q.kind === 'pay') renderPay();
   else {
+    $('#stage').classList.remove('sorted');
     $('#stage').innerHTML = q.stage + '<div class="hint" id="hint" hidden></div>';
     const a = $('#answers');
     a.className = 'answers ' + (q.cls === 'coins' ? 'coins' : '');
@@ -399,7 +402,7 @@ function checkPay() {
 /* hints */
 function showHint() {
   const q = G.q;
-  if (G.hint && q.kind !== 'pay') { const h = $('#hint'); h.hidden = true; G.hint = false; return; }
+  if (G.hint && q.kind !== 'pay') { const h = $('#hint'); h.hidden = true; G.hint = false; $('#stage').classList.remove('sorted'); return; }
   G.hint = true;
   if (q.kind === 'pay') { renderPay(); return; }
   const h = $('#hint');
@@ -407,6 +410,7 @@ function showHint() {
     /* biggest coin first, then count on */
     const sorted = [...q.pile].sort((a, b) => COINS[b].v - COINS[a].v);
     let run = 0;
+    $('#stage').classList.add('sorted');
     h.innerHTML = sorted.map((k, i) => { run += COINS[k].v; const last = i === sorted.length - 1;
       return `<div class="step">${coinSVG(k)}<span class="${last ? 'q' : ''}">${last ? '?' : run}</span>${i === 0 ? '<i>start big</i>' : `<i>+${COINS[k].v}</i>`}</div>`; }).join('');
   } else {
